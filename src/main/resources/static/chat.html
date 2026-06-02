@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>情感陪伴聊天系统</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- 左侧导航栏 - 简约版 -->
+      <aside class="sidebar-nav sidebar-minimal">
+        <nav class="nav-menu">
+          <div
+            class="nav-item active"
+            onclick="switchTab('chat')"
+            data-tab="chat"
+          >
+            <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20">
+              <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" fill="currentColor"/>
+            </svg>
+            <span class="nav-text">聊天</span>
+          </div>
+          <div class="nav-item" onclick="switchTab('roles')" data-tab="roles">
+            <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" fill="currentColor"/>
+            </svg>
+            <span class="nav-text">角色管理</span>
+          </div>
+          <div
+            class="nav-item"
+            onclick="switchTab('profile')"
+            data-tab="profile"
+          >
+            <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" fill="currentColor"/>
+            </svg>
+            <span class="nav-text">我的</span>
+          </div>
+          <div
+            class="nav-item"
+            id="userManagementNav"
+            onclick="switchTab('users')"
+            data-tab="users"
+            style="display: none;"
+          >
+            <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20">
+              <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" fill="currentColor"/>
+            </svg>
+            <span class="nav-text">用户管理</span>
+          </div>
+        </nav>
+        <!-- 退出登录按钮 -->
+        <div class="nav-logout-section">
+          <button class="btn btn-logout-nav" onclick="logout()">
+            退出登录
+          </button>
+        </div>
+      </aside>
+
+      <!-- 主内容区域 -->
+      <main class="main-content">
+        <!-- 聊天标签页 -->
+        <div id="chatTab" class="tab-content active">
+          <div class="chat-layout resizable-layout">
+            <!-- 角色选择侧边栏 - 可拖动 -->
+            <aside class="chat-sidebar resizable-panel" id="chatSidebar">
+              <div class="chat-sidebar-header">
+                <h3>对话列表</h3>
+                <!-- 搜索框 -->
+                <div class="search-box">
+                  <input type="text" placeholder="搜索角色..." id="roleSearchInput" oninput="filterRoles()" />
+                </div>
+              </div>
+              <div id="chatRoleList" class="chat-role-list">
+                <!-- 角色列表将动态加载 -->
+              </div>
+              <!-- 拖动手柄 -->
+              <div class="resize-handle" data-resize="sidebar"></div>
+            </aside>
+
+            <!-- 聊天主区域 - 可拖动 -->
+            <div class="chat-area resizable-panel" id="chatArea">
+              <!-- 初始教程界面 -->
+              <div id="tutorialView" class="tutorial-view">
+                <div class="tutorial-content">
+                  <div class="tutorial-header">
+                    <h2>欢迎使用情感陪伴系统</h2>
+                  </div>
+
+                  <!-- 详细步骤说明 -->
+                  <div class="tutorial-steps-compact">
+                    <div class="tutorial-step-compact">
+                      <div class="step-number">1</div>
+                      <div class="step-text">
+                        <h4>进入角色管理</h4>
+                        <p>点击左侧导航栏的「<strong>角色管理</strong>」，然后点击「<strong>新建角色</strong>」按钮</p>
+                      </div>
+                    </div>
+
+                    <div class="tutorial-step-compact">
+                      <div class="step-number">2</div>
+                      <div class="step-text">
+                        <h4>填写角色信息</h4>
+                        <p>设置角色名称、选择头像（可上传自定义图片）、编写角色简介和背景故事</p>
+                      </div>
+                    </div>
+
+                    <div class="tutorial-step-compact">
+                      <div class="step-number">3</div>
+                      <div class="step-text">
+                        <h4>配置性格与对话风格</h4>
+                        <p>在「人格设定」中描述角色的性格特点、说话方式，可选择快速模板或完全自定义</p>
+                      </div>
+                    </div>
+
+                    <div class="tutorial-step-compact">
+                      <div class="step-number">4</div>
+                      <div class="step-text">
+                        <h4>返回聊天开始对话</h4>
+                        <p>点击左侧「<strong>聊天</strong>」，在对话列表中选择刚创建的角色，即可开始沉浸式对话体验</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 提示卡片 -->
+                  <div class="tutorial-tips-card">
+                    <h5>💡 小贴士</h5>
+                    <ul>
+                      <li>可以拖动左右边界调整面板宽度</li>
+                      <li>在角色管理中可随时编辑或删除已创建的角色</li>
+                      <li>每次对话都会影响角色的情绪和好感度</li>
+                      <li>角色会记住你们的对话历史，建立更深的情感连接</li>
+                    </ul>
+                  </div>
+
+                  <button class="btn btn-primary tutorial-btn" onclick="switchTab('roles'); showCreateRoleModal();">
+                    立即创建第一个角色
+                  </button>
+                </div>
+              </div>
+
+              <!-- 聊天界面（初始隐藏） -->
+              <div id="chatInterface" class="chat-interface" style="display: none;">
+                <header class="chat-header">
+                  <div class="chat-role-info">
+                    <div class="role-avatar" id="chatRoleAvatar">🤖</div>
+                    <div class="role-details">
+                      <h2 id="chatRoleName">请选择一个角色开始聊天</h2>
+                      <div class="role-status">
+                        <span id="favorabilityDisplay">好感度: --</span>
+                        <span id="emotionDisplay">情绪: --</span>
+                      </div>
+                    </div>
+                  </div>
+                <div class="chat-actions">
+                  <button
+                    class="btn btn-icon"
+                    onclick="toggleModelConfigPanel()"
+                    title="模型设置"
+                  >
+                    API
+                  </button>
+                  <button
+                    class="btn btn-icon"
+                    onclick="toggleRoleInfoPanel()"
+                    title="角色信息"
+                  >
+                    ⋮
+                  </button>
+                </div>
+              </header>
+              
+              <!-- 模型配置下拉面板 -->
+              <div id="modelConfigPanel" class="dropdown-panel" style="display: none;">
+                <div class="panel-header">
+                  <h3>⚙️ 模型配置</h3>
+                  <button class="close-btn" onclick="toggleModelConfigPanel()">×</button>
+                </div>
+                <div class="panel-content">
+                  <form id="modelConfigFormDropdown" onsubmit="saveModelConfigDropdown(event)">
+                    <div class="form-group">
+                      <label for="modelBaseUrlDropdown">Base URL *</label>
+                      <input
+                        type="text"
+                        id="modelBaseUrlDropdown"
+                        placeholder="例如：https://api.openai.com/v1"
+                        required
+                      />
+                      <p class="hint-text">
+                        使用OpenAI兼容接口时，请填写包含 /v1 的地址
+                      </p>
+                    </div>
+                    <div class="form-group">
+                      <label for="modelNameDropdown">模型名 *</label>
+                      <input
+                        type="text"
+                        id="modelNameDropdown"
+                        placeholder="例如：gpt-4o-mini"
+                        required
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label for="modelApiKeyDropdown">API Key *</label>
+                      <input
+                        type="password"
+                        id="modelApiKeyDropdown"
+                        placeholder="请输入API Key"
+                        required
+                      />
+                      <p class="hint-text">仅保存在后端内存中，重启服务后需重新配置</p>
+                    </div>
+                    <div class="form-actions">
+                      <button type="button" class="btn btn-secondary" onclick="toggleModelConfigPanel()">取消</button>
+                      <button type="submit" class="btn btn-primary">保存配置</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+              
+              <!-- 角色信息下拉面板 -->
+              <div id="roleInfoPanel" class="dropdown-panel" style="display: none;">
+                <div class="panel-header">
+                  <h3>👤 角色信息</h3>
+                  <button class="close-btn" onclick="toggleRoleInfoPanel()">×</button>
+                </div>
+                <div class="panel-content">
+                  <div class="role-stats">
+                    <div class="stat-row">
+                      <div class="stat-item">
+                        <span class="stat-label">好感度:</span>
+                        <span class="stat-value" id="currentFavorability">--</span>
+                      </div>
+                      <div class="stat-item">
+                        <span class="stat-label">情绪:</span>
+                        <span class="stat-value" id="currentEmotion">--</span>
+                      </div>
+                    </div>
+                    
+                    <div class="stat-item">
+                      <span class="stat-label">对话轮数:</span>
+                      <span class="stat-value" id="conversationCount">0</span>
+                    </div>
+                  </div>
+                  
+                  <div class="memory-section">
+                    <div class="section-header">
+                      <h4>🧠 长期记忆</h4>
+                      <button type="button" class="btn btn-small" onclick="addNewMemory()">➕ 添加</button>
+                    </div>
+                    <div class="memory-list" id="memoryList">
+                      <!-- 记忆列表将在这里动态加载 -->
+                      <div class="empty-memory">暂无长期记忆</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+                <div id="chatMessages" class="chat-messages">
+                  <div class="welcome-message">
+                    <p>👋 欢迎使用情感陪伴聊天系统</p>
+                    <p>请从左侧选择一个角色开始对话吧~</p>
+                  </div>
+                </div>
+
+                <div class="chat-input-area">
+                  <textarea
+                    id="messageInput"
+                    placeholder="输入消息..."
+                    rows="2"
+                    onkeypress="handleKeyPress(event)"
+                  ></textarea>
+                  <button class="btn btn-primary" onclick="sendMessage()">
+                    发送
+                  </button>
+                </div>
+              </div>
+              <!-- 拖动手柄 -->
+              <div class="resize-handle" data-resize="area"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 角色管理标签页 -->
+        <div id="rolesTab" class="tab-content">
+          <div class="page-header page-header-creative">
+            <div class="header-left">
+              <h1>角色管理</h1>
+              <p class="header-subtitle">创建和管理你的专属AI伙伴</p>
+            </div>
+            <button class="btn btn-primary btn-create-role" onclick="showCreateRoleModal()">
+              <span class="btn-text">新建角色</span>
+            </button>
+          </div>
+
+          <!-- 我的角色区域 -->
+          <div class="roles-section">
+            <div class="section-title">
+              <h2>我创建的角色</h2>
+              <span class="role-count" id="myRolesCount">0 个角色</span>
+            </div>
+            <div class="roles-grid roles-gallery" id="myRolesGrid">
+              <!-- 我的角色将动态加载 -->
+            </div>
+          </div>
+        </div>
+
+
+
+        <!-- 个人资料标签页 -->
+        <div id="profileTab" class="tab-content">
+          <div class="page-header">
+            <h1>个人中心</h1>
+          </div>
+
+          <div class="profile-container">
+            <div class="profile-card">
+              <!-- 简洁的用户信息区域 -->
+              <div class="profile-summary">
+                <div class="profile-basic-summary">
+                  <div class="profile-avatar-editable" id="profileAvatar" onclick="editField('avatar')">👤</div>
+                  <div class="profile-text-summary">
+                    <div class="profile-name-summary">
+                      <span id="profileNickname" class="profile-nickname">用户名</span>
+                      <span class="expand-icon" onclick="toggleProfileDetails()">＞</span>
+                    </div>
+                    <p id="profileUserId" class="profile-id">@userid</p>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- 详细信息区域（默认隐藏） -->
+              <div class="profile-details-expanded" id="profileDetailsExpanded" style="display: none;">
+                <div class="profile-detail-form">
+                  <div class="form-row">
+                    <label>头像</label>
+                    <div class="avatar-upload">
+                      <img id="profileAvatarEditable" class="avatar-preview" src="" alt="头像" onclick="document.getElementById('avatarUpload').click()" />
+                      <input type="file" id="avatarUpload" accept="image/*" style="display: none;" onchange="handleAvatarUpload(event)" />
+                      <button type="button" class="btn btn-secondary" onclick="document.getElementById('avatarUpload').click()">更换头像</button>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <label>昵称</label>
+                    <input type="text" id="editNickname" value="用户名" />
+                  </div>
+                  <div class="form-row">
+                    <label>生日</label>
+                    <input type="date" id="editBirthday" placeholder="选择生日" />
+                  </div>
+                  <div class="form-row">
+                    <label>星座</label>
+                    <select id="editConstellation">
+                      <option value="">请选择星座</option>
+                      <option value="白羊座">白羊座</option>
+                      <option value="金牛座">金牛座</option>
+                      <option value="双子座">双子座</option>
+                      <option value="巨蟹座">巨蟹座</option>
+                      <option value="狮子座">狮子座</option>
+                      <option value="处女座">处女座</option>
+                      <option value="天秤座">天秤座</option>
+                      <option value="天蝎座">天蝎座</option>
+                      <option value="射手座">射手座</option>
+                      <option value="摩羯座">摩羯座</option>
+                      <option value="水瓶座">水瓶座</option>
+                      <option value="双鱼座">双鱼座</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label>性别</label>
+                    <select id="editGender">
+                      <option value="">请选择性别</option>
+                      <option value="男">男</option>
+                      <option value="女">女</option>
+                      <option value="其他">其他</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label>年龄</label>
+                    <input type="number" id="editAge" placeholder="请输入年龄" min="1" max="120" />
+                  </div>
+                  <div class="form-row">
+                    <label>个人简介</label>
+                    <textarea id="editBio" placeholder="介绍一下自己吧..." rows="3"></textarea>
+                  </div>
+                  <div class="form-row">
+                    <label>关系阶段</label>
+                    <select id="editRelationStage">
+                      <option value="初始阶段">初始阶段</option>
+                      <option value="熟悉阶段">熟悉阶段</option>
+                      <option value="亲密阶段">亲密阶段</option>
+                      <option value="深度连接">深度连接</option>
+                    </select>
+                  </div>
+                  <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="cancelEditProfile()">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveProfileChanges()">保存</button>
+                  </div>
+                </div>
+              </div>
+
+
+            </div>
+          </div>
+        </div>
+
+        <!-- 用户管理标签页（仅管理员） -->
+        <div id="usersTab" class="tab-content">
+          <div class="page-header">
+            <h1>用户管理</h1>
+          </div>
+
+          <div class="users-table-container">
+            <table class="users-table">
+              <thead>
+                <tr>
+                  <th>用户ID</th>
+                  <th>昵称</th>
+                  <th>简介</th>
+                  <th>关系阶段</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody">
+                <!-- 用户列表将动态加载 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- 新建角色模态框 -->
+    <div id="createRoleModal" class="modal" style="display: none">
+      <div class="modal-content modal-medium">
+        <div class="modal-header">
+          <h2>✨ 新建角色</h2>
+          <button class="close-btn" onclick="closeCreateRoleModal()">
+            &times;
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="createRoleForm" onsubmit="handleCreateRole(event)">
+            <div class="form-group">
+              <label for="roleName">角色名称 *</label>
+              <input
+                type="text"
+                id="roleName"
+                placeholder="给角色起个名字"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="roleAvatarType">头像类型</label>
+              <select id="roleAvatarType" onchange="toggleAvatarInput()">
+                <option value="emoji">Emoji表情</option>
+                <option value="upload">上传图片</option>
+              </select>
+            </div>
+            <div class="form-group" id="emojiInputGroup">
+              <label for="roleAvatar">角色头像 (Emoji)</label>
+              <input
+                type="text"
+                id="roleAvatar"
+                placeholder="例如: 👩‍🎓, 🧙‍♀️, 🦊"
+                maxlength="2"
+              />
+            </div>
+            <div class="form-group" id="imageInputGroup" style="display: none">
+              <label for="roleAvatarImage">角色头像 (图片)</label>
+              <input
+                type="file"
+                id="roleAvatarImage"
+                accept="image/*"
+                onchange="previewRoleAvatar(event)"
+              />
+              <div id="roleAvatarPreview" class="avatar-preview-large"></div>
+              <p class="hint-text">支持JPG、PNG格式，建议尺寸200x200px</p>
+            </div>
+            <div class="form-group">
+              <label for="rolePrompt">角色设定 (Prompt)</label>
+              <textarea
+                id="rolePrompt"
+                placeholder="可选：直接填写完整提示词（不填则使用模板生成）"
+                rows="5"
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="tplIdentity">模板：角色身份</label>
+              <textarea
+                id="tplIdentity"
+                placeholder="例如：前战队队长，擅长某种职业定位"
+                rows="2"
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="tplPersonalitySurface">模板：性格（表层）</label>
+              <textarea
+                id="tplPersonalitySurface"
+                placeholder="例如：热情、健谈、容易被调侃"
+                rows="2"
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="tplPersonalityDeep">模板：性格（内心）</label>
+              <textarea
+                id="tplPersonalityDeep"
+                placeholder="例如：敏感、执着、有未了的心结"
+                rows="2"
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="tplUserProfile">模板：用户画像</label>
+              <textarea
+                id="tplUserProfile"
+                placeholder="例如：用户是角色的后辈/搭档/粉丝"
+                rows="2"
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="tplTone">模板：对话基调</label>
+              <textarea
+                id="tplTone"
+                placeholder="例如：疼痛而甜蜜、轻松日常、克制深情"
+                rows="2"
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="tplConflict">模板：核心矛盾</label>
+              <textarea
+                id="tplConflict"
+                placeholder="例如：理想与现实的冲突、离别与依恋"
+                rows="2"
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="tplLanguage">模板：语言风格</label>
+              <textarea
+                id="tplLanguage"
+                placeholder="例如：轻松口语、带一点专业术语"
+                rows="2"
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="tplEmotion">模板：情绪反应</label>
+              <textarea
+                id="tplEmotion"
+                placeholder="例如：被挑衅会回击，但会流露真实情绪"
+                rows="2"
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="tplSensory">模板：感官细节</label>
+              <textarea
+                id="tplSensory"
+                placeholder="例如：夜里训练室的灯光、饮料气味"
+                rows="2"
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="tplOpening">模板：开场场景</label>
+              <textarea
+                id="tplOpening"
+                placeholder="例如：深夜训练室，角色独自看屏幕"
+                rows="2"
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="roleGreeting">开场白</label>
+              <textarea
+                id="roleGreeting"
+                placeholder="角色第一次见面时说的话..."
+                rows="3"
+              ></textarea>
+            </div>
+            <div class="form-actions">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                onclick="closeCreateRoleModal()"
+              >
+                取消
+              </button>
+              <button type="submit" class="btn btn-primary">创建角色</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- 角色详情模态框 -->
+    <div id="roleDetailModal" class="modal" style="display: none">
+      <div class="modal-content modal-medium">
+        <div class="modal-header">
+          <h2>🎭 角色详情</h2>
+          <button class="close-btn" onclick="closeRoleDetailModal()">
+            &times;
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="role-detail-content">
+            <div class="role-detail-header">
+              <div class="role-detail-avatar" id="detailAvatar">🤖</div>
+              <div class="role-detail-info">
+                <h3 id="detailRoleName">角色名称</h3>
+                <p id="detailCreatedTime">创建时间：--</p>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label>角色设定 (Prompt)</label>
+              <div class="role-detail-field" id="detailPrompt">暂无设定</div>
+            </div>
+            
+            <div class="role-detail-templates">
+              <h4>详细设定</h4>
+              
+              <div class="form-group">
+                <label>角色身份</label>
+                <div class="role-detail-field" id="detailIdentity">-</div>
+              </div>
+              
+              <div class="form-group">
+                <label>性格（表层）</label>
+                <div class="role-detail-field" id="detailPersonalitySurface">-</div>
+              </div>
+              
+              <div class="form-group">
+                <label>性格（内心）</label>
+                <div class="role-detail-field" id="detailPersonalityDeep">-</div>
+              </div>
+              
+              <div class="form-group">
+                <label>用户画像</label>
+                <div class="role-detail-field" id="detailUserProfile">-</div>
+              </div>
+              
+              <div class="form-group">
+                <label>对话基调</label>
+                <div class="role-detail-field" id="detailTone">-</div>
+              </div>
+              
+              <div class="form-group">
+                <label>核心矛盾</label>
+                <div class="role-detail-field" id="detailConflict">-</div>
+              </div>
+              
+              <div class="form-group">
+                <label>语言风格</label>
+                <div class="role-detail-field" id="detailLanguageStyle">-</div>
+              </div>
+              
+              <div class="form-group">
+                <label>情绪反应</label>
+                <div class="role-detail-field" id="detailEmotion">-</div>
+              </div>
+              
+              <div class="form-group">
+                <label>感官细节</label>
+                <div class="role-detail-field" id="detailSensoryDetails">-</div>
+              </div>
+              
+              <div class="form-group">
+                <label>开场场景</label>
+                <div class="role-detail-field" id="detailOpeningScene">-</div>
+              </div>
+              
+              <div class="form-group">
+                <label>开场白</label>
+                <div class="role-detail-field" id="detailGreeting">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeRoleDetailModal()">关闭</button>
+        </div>
+      </div>
+    </div>
+
+
+
+
+
+    <script src="js/app.js"></script>
+    
+    <script>
+      let currentAvatarDataUrl = ''; // 存储当前头像的Data URL
+      
+      // 控制个人资料详情展开/收起
+      function toggleProfileDetails() {
+        const expandedDiv = document.getElementById('profileDetailsExpanded');
+        const icon = document.querySelector('.expand-icon');
+        
+        if (expandedDiv.style.display === 'none' || !expandedDiv.style.display) {
+          expandedDiv.style.display = 'block';
+          icon.textContent = '﹀'; // 更换为向下箭头
+          
+          // 填充表单数据
+          document.getElementById('editNickname').value = document.getElementById('profileNickname').textContent;
+          
+          // 设置当前头像
+          if (currentAvatarDataUrl) {
+            document.getElementById('profileAvatarEditable').src = currentAvatarDataUrl;
+          } else {
+            // 如果没有上传的头像，显示默认头像
+            document.getElementById('profileAvatarEditable').src = document.getElementById('profileAvatar').textContent;
+          }
+        } else {
+          expandedDiv.style.display = 'none';
+          icon.textContent = '＞'; // 恢复为向右箭头
+        }
+      }
+      
+      // 编辑字段功能
+      function editField(field) {
+        // 根据字段类型执行相应操作
+        switch(field) {
+          case 'avatar':
+            document.getElementById('avatarUpload').click();
+            break;
+          default:
+            console.log('Editing field:', field);
+        }
+      }
+      
+      // 处理头像上传
+      function handleAvatarUpload(event) {
+        const file = event.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            const avatarImg = document.getElementById('profileAvatarEditable');
+            avatarImg.src = e.target.result;
+            currentAvatarDataUrl = e.target.result; // 保存当前头像数据
+            
+            // 同时更新顶部显示的头像
+            const topAvatarDiv = document.getElementById('profileAvatar');
+            if (topAvatarDiv.tagName.toLowerCase() === 'div') {
+              topAvatarDiv.innerHTML = '<img src="' + e.target.result + '" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">';
+            }
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+      
+      // 保存个人资料修改
+      function saveProfileChanges() {
+        // 获取表单数据
+        const nickname = document.getElementById('editNickname').value;
+        const birthday = document.getElementById('editBirthday').value;
+        const constellation = document.getElementById('editConstellation').value;
+        const gender = document.getElementById('editGender').value;
+        const age = document.getElementById('editAge').value;
+        const bio = document.getElementById('editBio').value;
+        const relationStage = document.getElementById('editRelationStage').value;
+        
+        // 更新显示的昵称
+        document.getElementById('profileNickname').textContent = nickname;
+        
+        // 如果有上传的头像，更新顶部头像
+        if (currentAvatarDataUrl) {
+          const topAvatarDiv = document.getElementById('profileAvatar');
+          if (topAvatarDiv) {
+            topAvatarDiv.innerHTML = '<img src="' + currentAvatarDataUrl + '" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">';
+          }
+        }
+        
+        // 发送请求到后端保存数据
+        fetch('/api/user/update', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            userId: JSON.parse(localStorage.getItem('currentUser')).userId,
+            nickname: nickname,
+            birthday: birthday,
+            zodiac: constellation,
+            gender: gender,
+            age: age ? parseInt(age) : null,
+            bio: bio,
+            relationStage: relationStage,
+            avatar: currentAvatarDataUrl
+          })
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.code === 200) {
+            alert('个人资料已保存');
+            // 隐藏编辑表单
+            document.getElementById('profileDetailsExpanded').style.display = 'none';
+            document.querySelector('.expand-icon').textContent = '＞';
+          } else {
+            alert('保存失败：' + (data.message || '未知错误'));
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('保存失败：网络错误');
+        });
+      }
+      
+      // 取消编辑
+      function cancelEditProfile() {
+        document.getElementById('profileDetailsExpanded').style.display = 'none';
+        document.querySelector('.expand-icon').textContent = '＞';
+      }
+      
+      // 切换编辑模式（兼容原有函数）
+      function toggleEditProfile() {
+        toggleProfileDetails();
+      }
+      
+      // 导航到角色管理页面
+      function navigateToRoleManagement() {
+        // 切换到角色管理标签页
+        switchTab('roles');
+      }
+      
+      // 加载用户创建的角色列表
+      function loadUserCreatedRoles() {
+        fetch('/api/roles/user-created', {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem('token')
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success && data.roles && data.roles.length > 0) {
+            displayUserRoles(data.roles);
+          } else {
+            // 显示占位符
+            document.getElementById('rolePlaceholder').style.display = 'block';
+            document.getElementById('createdRolesList').innerHTML = `
+              <div class="role-placeholder" id="rolePlaceholder">
+                <p>您还没有创建任何角色</p>
+                <p>点击上方"管理角色"按钮开始创建</p>
+              </div>
+            `;
+          }
+        })
+        .catch(error => {
+          console.error('Error loading user roles:', error);
+          document.getElementById('createdRolesList').innerHTML = `
+            <div class="role-placeholder">
+              <p>加载角色列表失败</p>
+              <p>请稍后再试</p>
+            </div>
+          `;
+        });
+      }
+      
+      // 显示用户角色列表
+      function displayUserRoles(roles) {
+        const container = document.getElementById('createdRolesList');
+        if (!container) return;
+        
+        // 清空容器
+        container.innerHTML = '';
+        
+        // 创建角色列表
+        roles.forEach(role => {
+          const roleElement = document.createElement('div');
+          roleElement.className = 'created-role-item';
+          roleElement.onclick = () => {
+            // 选中此角色进行聊天
+            selectRoleForChat(role.roleId || role.id);
+          };
+          
+          roleElement.innerHTML = `
+            <div class="role-avatar">${role.avatar || '👤'}</div>
+            <div class="role-name">${role.name || '未命名角色'}</div>
+            <div class="role-desc">${role.description || '暂无描述'}</div>
+          `;
+          
+          container.appendChild(roleElement);
+        });
+      }
+      
+      // 选择角色进行聊天
+      function selectRoleForChat(roleId) {
+        // 调用app.js中的selectRole函数
+        if (typeof selectRole !== 'undefined') {
+          selectRole(roleId);
+          // 切换到聊天标签页
+          switchTab('chat');
+        } else {
+          console.error('selectRole function not found');
+        }
+      }
+      
+      // 当切换到个人中心标签页时自动加载角色
+      function loadRolesOnProfileTab() {
+        if (typeof window.originalSwitchTab === 'undefined') {
+          // 保存原始的switchTab函数
+          window.originalSwitchTab = window.switchTab;
+          
+          // 重写switchTab函数以监控标签页切换
+          window.switchTab = function(tabName) {
+            window.originalSwitchTab(tabName);
+            
+            // 如果切换到个人中心标签页，则加载角色列表
+            if (tabName === 'profile') {
+              setTimeout(loadUserCreatedRoles, 100); // 延迟加载以确保DOM已更新
+            }
+          };
+        }
+        
+        // 如果当前就在个人中心标签页，直接加载
+        if (getCurrentActiveTab() === 'profile') {
+          setTimeout(loadUserCreatedRoles, 100);
+        }
+      }
+      
+      // 获取当前活动的标签页
+      function getCurrentActiveTab() {
+        const activeTab = document.querySelector('.nav-item.active');
+        return activeTab ? activeTab.getAttribute('data-tab') : null;
+      }
+      
+      // 页面加载完成后初始化
+      document.addEventListener('DOMContentLoaded', function() {
+        loadRolesOnProfileTab();
+      });
+      
+      // 事件系统，用于组件间通信
+      const eventBus = {
+        events: {},
+        
+        on(event, callback) {
+          if (!this.events[event]) {
+            this.events[event] = [];
+          }
+          this.events[event].push(callback);
+        },
+        
+        emit(event, data) {
+          if (this.events[event]) {
+            this.events[event].forEach(callback => callback(data));
+          }
+        }
+      };
+      
+      // 重写renderMyRoles函数以通知个人中心刷新
+      function setupRoleUpdateListener() {
+        // 保存原始的renderMyRoles函数
+        if (window.originalRenderMyRoles && typeof window.originalRenderMyRoles === 'function') {
+          return; // 避免重复设置
+        }
+        
+        if (typeof renderMyRoles === 'function') {
+          window.originalRenderMyRoles = renderMyRoles;
+          
+          // 重写renderMyRoles函数
+          window.renderMyRoles = function() {
+            // 调用原始函数
+            window.originalRenderMyRoles();
+            
+            // 发布角色列表更新事件
+            eventBus.emit('rolesUpdated');
+          };
+        }
+      }
+      
+      // 监听角色列表更新事件，在个人中心页面刷新角色列表
+      eventBus.on('rolesUpdated', function() {
+        // 检查当前是否在个人中心页面
+        const profileTab = document.getElementById('profileTab');
+        if (profileTab && profileTab.classList.contains('active')) {
+          setTimeout(loadUserCreatedRoles, 300); // 延迟加载以确保DOM更新
+        }
+      });
+      
+      // 页面加载后设置监听器
+      document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(setupRoleUpdateListener, 500); // 延迟设置，确保app.js已加载
+      });
+    </script>
+  </body>
+</html>

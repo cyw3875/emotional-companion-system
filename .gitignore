@@ -1,0 +1,9 @@
+target/
+out/
+build/
+.idea/
+*.iml
+*.log
+node_modules/
+*.jar
+.DS_Store
